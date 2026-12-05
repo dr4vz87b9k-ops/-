@@ -164,9 +164,9 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
       <p class="err" role="alert"></p>
     </fieldset>
 
-    <fieldset data-q="3" data-type="checkbox" data-max="2" data-required="1">
+    <fieldset data-q="3" data-type="checkbox" data-max="3" data-required="1">
       <legend><span class="qnum">④</span>你目前最卡的是什麼？</legend>
-      <div class="hint"><span class="tag">最多選 2 項</span><span class="count">已選 0／2</span></div>
+      <div class="hint"><span class="tag">最多選 3 項</span><span class="count">已選 0／3</span></div>
       <div class="opts">
         <label class="opt"><input type="checkbox" name="q3" value="本業／家庭忙，時間不夠，不會利用時間"><span>本業／家庭忙，時間不夠，不會利用時間</span></label>
         <label class="opt"><input type="checkbox" name="q3" value="不知道發什麼、怎麼拍"><span>不知道發什麼、怎麼拍</span></label>
@@ -176,7 +176,6 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
         <label class="opt"><input type="checkbox" name="q3" value="不熟產品、售後不會做"><span>不熟產品、售後不會做</span></label>
         <label class="opt"><input type="checkbox" name="q3" value="預算或庫存有壓力"><span>預算或庫存有壓力</span></label>
         <label class="opt"><input type="checkbox" name="q3" value="動力不足、方向不清楚"><span>動力不足、方向不清楚</span></label>
-        <label class="opt"><input type="checkbox" name="q3" value="目前沒有困難" data-exclusive="1"><span>目前沒有困難</span></label>
         <label class="opt"><input type="checkbox" name="q3" value="其他" data-other="1"><span>其他</span></label>
       </div>
       <div class="other-wrap"><input type="text" id="q3-other" placeholder="請寫下你的狀況" aria-label="第 3 題其他"></div>
@@ -194,8 +193,8 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
         <label class="opt"><input type="checkbox" name="q4" value="客人詢問的回覆範例"><span>客人詢問的回覆範例</span></label>
         <label class="opt"><input type="checkbox" name="q4" value="找客人、引流的方法"><span>找客人、引流的方法</span></label>
         <label class="opt"><input type="checkbox" name="q4" value="一起訂簡單的行動計畫"><span>一起訂簡單的行動計畫</span></label>
-        <label class="opt"><input type="checkbox" name="q4" value="自用產品的吃法、使用方式"><span>自用產品的吃法、使用方式</span></label>
-        <label class="opt"><input type="checkbox" name="q4" value="私下聊聊，整理方向"><span>私下聊聊，整理方向</span></label>
+        <label class="opt"><input type="checkbox" name="q4" value="純自用者：想請你幫我調整使用方法"><span>純自用者：想請你幫我調整使用方法</span></label>
+        <label class="opt"><input type="checkbox" name="q4" value="想重整我的不足，討論下一步的方向"><span>想重整我的不足，討論下一步的方向</span></label>
         <label class="opt"><input type="checkbox" name="q4" value="其他" data-other="1"><span>其他</span></label>
       </div>
       <div class="other-wrap"><input type="text" id="q4-other" placeholder="想要什麼樣的幫助都可以寫" aria-label="第 4 題其他"></div>
@@ -211,13 +210,29 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
       <legend><span class="qnum">⑥</span>接下來你希望我怎麼陪你？</legend>
       <div class="hint"><span class="tag">單選</span></div>
       <div class="opts">
-        <label class="opt"><input type="radio" name="q5" value="有活動或公司優惠都可以通知"><span>有活動或公司優惠都可以通知</span></label>
-        <label class="opt"><input type="radio" name="q5" value="每週群組分享素材就好"><span>每週群組分享素材就好</span></label>
-        <label class="opt"><input type="radio" name="q5" value="可以私訊關心我的進度、設目標、復盤"><span>可以私訊關心我的進度、設目標、復盤</span></label>
-        <label class="opt"><input type="radio" name="q5" value="想約一次一對一聊聊，重新設定"><span>想約一次一對一聊聊，重新設定</span></label>
+        <label class="opt"><input type="radio" name="q5" value="我是純自用者：有活動或公司優惠都可以通知"><span>我是純自用者：有活動或公司優惠都可以通知</span></label>
+        <label class="opt"><input type="radio" name="q5" value="我是佛系經營：每週群組分享素材就好"><span>我是佛系經營：每週群組分享素材就好</span></label>
+        <label class="opt"><input type="radio" name="q5" value="每個月復盤、設定目標，不時關心我的進度"><span>每個月復盤、設定目標，不時關心我的進度</span></label>
+        <label class="opt"><input type="radio" name="q5" value="想要和小妞聊一下，重新設定自己經營的方向"><span>想要和小妞聊一下，重新設定自己經營的方向</span></label>
         <label class="opt"><input type="radio" name="q5" value="其他" data-other="1"><span>其他</span></label>
       </div>
       <div class="other-wrap"><input type="text" id="q5-other" placeholder="你希望怎麼被陪伴？" aria-label="第 5 題其他"></div>
+      <p class="err" role="alert"></p>
+    </fieldset>
+
+    <fieldset data-q="7" data-type="checkbox" data-max="3" data-required="1">
+      <legend><span class="qnum">⑦</span>如果你願意經營，你的配合程度可以到哪裡？</legend>
+      <div class="hint"><span class="tag">最多選 3 項</span><span class="count">已選 0／3</span></div>
+      <p class="rank-help">選你目前真的做得到的程度，最多 3 項。照實選就好，不用勉強，我會依你的程度安排陪伴方式。</p>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="q7" value="目前還不方便經營，先自用就好" data-exclusive="1"><span>目前還不方便經營，先自用就好</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天"><span>佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="每天固定經營，並回覆客人訊息"><span>每天固定經營，並回覆客人訊息</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="有時間一定願意參加課程、聚會與團隊活動"><span>有時間一定願意參加課程、聚會與團隊活動</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="我很想多一份收入，願意設定目標，並定期和小妞復盤進度"><span>我很想多一份收入，願意設定目標，並定期和小妞復盤進度</span></label>
+        <label class="opt"><input type="checkbox" name="q7" value="其他" data-other="1"><span>其他</span></label>
+      </div>
+      <div class="other-wrap"><input type="text" id="q7-other" placeholder="你可以配合到什麼程度？" aria-label="第 7 題其他"></div>
       <p class="err" role="alert"></p>
     </fieldset>
 
@@ -226,7 +241,7 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
 
   <section id="result" hidden aria-live="polite">
     <h2>謝謝你 🤍 最後一步</h2>
-    <p>按下「複製回覆」，貼到 LINE 私訊給邀請你的夥伴就完成了。</p>
+    <p>請按「複製回覆」，再貼到我們的私訊 LINE 傳給我，就完成囉。</p>
     <textarea id="summary" readonly aria-label="你的回覆內容"></textarea>
     <div class="row">
       <button type="button" class="primary" id="copy">複製回覆</button>
@@ -502,7 +517,8 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
       '③ 目前想怎麼參與：' + fs['2'].join('、'),
       '④ 目前最卡的是：' + fs['3'].join('、'),
       '⑤ 最希望的幫助：\n' + fs['4'].join('\n'),
-      '⑥ 希望怎麼陪我：' + fs['5'].join('、')
+      '⑥ 希望怎麼陪我：' + fs['5'].join('、'),
+      '⑦ 配合程度：' + fs['7'].join('、')
     ];
     summary.value = lines.join('\n');
     form.hidden = true;
@@ -521,11 +537,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; }
     function fallback() {
       summary.focus();
       summary.select();
-      statusEl.textContent = '已選取全部文字，請長按後選「拷貝」。';
+      statusEl.textContent = '已選取全部文字，請長按後選「拷貝」，再貼到我們的私訊 LINE 傳給我。';
     }
     try {
       navigator.clipboard.writeText(summary.value).then(function () {
-        statusEl.textContent = '已複製 ✓ 現在可以貼到 LINE 私訊了';
+        statusEl.textContent = '已複製 ✓ 請貼到我們的私訊 LINE 傳給我';
       }, fallback);
     } catch (err) {
       fallback();
