@@ -1,0 +1,500 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>夥伴近況統計</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: paste box on top, then a "this week's focus" answer, then one bar list per question, then who to contact. */
+:root {
+  --bg: #f3ebe2;
+  --surface: #fbf7f2;
+  --ink: #4a3a2e;
+  --muted: #85705f;
+  --line: #e0d3c4;
+  --accent: #8f5f3a;
+  --accent-ink: #ffffff;
+  --accent-soft: #ebdccb;
+  --bar: #d3b99d;
+  --track: #e8ddd0;
+  --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #231b15; --surface: #2f251d; --ink: #f1e6d9; --muted: #b8a38f;
+    --line: #4a3c30; --accent: #d9a574; --accent-ink: #2b1d10; --accent-soft: #43332a;
+    --bar: #7a5e43; --track: #3b3025;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #231b15; --surface: #2f251d; --ink: #f1e6d9; --muted: #b8a38f;
+  --line: #4a3c30; --accent: #d9a574; --accent-ink: #2b1d10; --accent-soft: #43332a;
+  --bar: #7a5e43; --track: #3b3025;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 680px; margin: 0 auto; display: grid; gap: 20px; min-width: 0; }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: 30px; line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 18px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 13px; letter-spacing: .12em; color: var(--accent); font-weight: 700; }
+.sub { margin: 0; color: var(--muted); font-size: 15px; }
+header { display: grid; gap: 8px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+textarea {
+  width: 100%; min-height: 150px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.55;
+  color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+}
+textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.bar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button {
+  font: inherit; font-weight: 700; cursor: pointer; border-radius: 12px; min-height: 44px; padding: 8px 18px;
+  background: transparent; color: var(--accent); border: 1.5px solid var(--accent);
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+.sample { background: var(--accent-soft); color: var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 700; margin: 0; }
+.sample[hidden] { display: none !important; }
+
+.total { display: flex; align-items: baseline; gap: 8px; }
+.total b { font-family: var(--font-display); font-size: 44px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.focus { border-color: var(--accent); border-width: 1.5px; }
+.focus ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.focus li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.pill { background: var(--accent); color: var(--accent-ink); border-radius: 999px; font-size: 12px; font-weight: 700; padding: 1px 10px; white-space: nowrap; }
+.pill.soft { background: var(--accent-soft); color: var(--accent); }
+
+.q { display: grid; gap: 10px; }
+.q-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.q-head .tag { font-size: 12px; color: var(--muted); }
+.row { display: grid; gap: 4px; }
+.row .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.row .name { min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.row .num { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
+.track { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.fill { height: 100%; border-radius: 6px; background: var(--bar); }
+.row.lead .fill { background: var(--accent); }
+.row.lead .name { font-weight: 700; }
+.row.zero .name { color: var(--muted); }
+.sub-note { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.others { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+.others li { overflow-wrap: anywhere; }
+.others .who { color: var(--accent); font-weight: 700; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--accent-soft); border-radius: 10px; padding: 6px 12px; font-size: 14px; }
+.chip small { display: block; color: var(--muted); font-size: 12px; }
+.empty { color: var(--muted); text-align: center; padding: 24px 8px; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
+td { overflow-wrap: anywhere; white-space: pre-line; }
+td:first-child, th:first-child { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">給你自己看的</div>
+    <h1>夥伴近況統計</h1>
+    <p class="sub">把夥伴傳來的回覆全部貼在下面，這裡會自動算出大家目前最需要什麼。</p>
+  </header>
+
+  <section class="card" aria-label="貼上回覆">
+    <h2>貼上收到的回覆</h2>
+    <p class="sample" id="sample-banner" hidden>目前顯示的是範例資料，不是真實夥伴。</p>
+    <textarea id="paste" aria-label="夥伴的回覆內容" placeholder="一份一份貼進來就可以，中間空一行更清楚。"></textarea>
+    <div class="bar-row">
+      <button type="button" id="clear">清空</button>
+      <button type="button" id="demo">看範例</button>
+    </div>
+    <p class="note">貼上的內容只會存在你這個瀏覽器，換手機或換瀏覽器不會跟著走。</p>
+  </section>
+
+  <div id="out"></div>
+  <p style="margin:18px 0 0;padding-top:12px;text-align:center;font-family:var(--font-display);font-size:12px;letter-spacing:.1em;color:var(--accent);opacity:.75;border-top:1px dashed var(--line)">🤍 Fairy jerosse 仙女團隊專用｜小妞製作 🤍</p>
+</main>
+
+<script>
+(function () {
+  var MARK = '【夥伴近況小調查】';
+  var KEYS = { '①': 'name', '②': 'level', '③': 'join', '④': 'pain', '⑤': 'help', '⑥': 'stay', '⑦': 'commit' };
+  var Q = [
+    { key: 'level', no: '②', title: '級別', kind: '單選', opts: ['實習自用', '三級自用', '三級輔導', '二級輔導'] },
+    { key: 'join', no: '③', title: '目前想怎麼參與', kind: '單選', opts: [
+      '自用保養為主，有優惠記得通知我', '佛系經營偶爾分享，有訂單就好', '想穩定兼職，多一份收入',
+      '想認真經營、發展團隊', '想先休息或重新和小妞討論'] },
+    { key: 'pain', no: '④', title: '目前最卡的是', kind: '最多選 2 項', other: true, opts: [
+      '本業／家庭忙，時間不夠，不會利用時間', '不知道發什麼、怎麼拍', '怕做不好，一直不敢發', '找不到客人、觸及少',
+      '有人詢問，但不會成交', '不熟產品、售後不會做', '預算或庫存有壓力', '動力不足、方向不清楚', '目前沒有困難'] },
+    { key: 'help', no: '⑤', title: '最希望的幫助', kind: '可複選・排前 3 名', other: true, rank: true, opts: [
+      '可直接用的圖片、文案', '剪片、限動實作教學', '產品重點、常見問答', '客人詢問的回覆範例',
+      '找客人、引流的方法', '一起訂簡單的行動計畫', '純自用者：想請你幫我調整使用方法', '想重整我的不足，討論下一步的方向'] },
+    { key: 'stay', no: '⑥', title: '希望怎麼陪我', kind: '單選', other: true, opts: [
+      '我是純自用者：有活動或公司優惠都可以通知', '我是佛系經營：每週群組分享素材就好', '每個月復盤、設定目標，不時關心我的進度',
+      '想要和小妞聊一下，重新設定自己經營的方向'] },
+    { key: 'commit', no: '⑦', title: '願意經營的配合程度', kind: '最多選 3 項', other: true, opts: [
+      '目前還不方便經營，先自用就好', '佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天', '每天固定經營，並回覆客人訊息', '有時間一定願意參加課程、聚會與團隊活動', '我很想多一份收入，願意設定目標，並定期和小妞復盤進度'] }
+  ];
+
+  var SAMPLE = [
+    MARK, '① 名字／暱稱：（範例）小美', '② 級別：三級自用', '③ 目前想怎麼參與：想穩定兼職，多一份收入',
+    '④ 目前最卡的是：不知道發什麼、怎麼拍、怕做不好，一直不敢發', '⑤ 最希望的幫助：', '第1 客人詢問的回覆範例', '第2 可直接用的圖片、文案', '第3 純自用者：想請你幫我調整使用方法', '另外也想要：產品重點、常見問答',
+    '⑥ 希望怎麼陪我：每個月復盤、設定目標，不時關心我的進度', '⑦ 配合程度：佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天', '',
+    MARK, '① 名字／暱稱：（範例）阿玲', '② 級別：實習自用', '③ 目前想怎麼參與：自用保養為主，有優惠記得通知我',
+    '④ 目前最卡的是：目前沒有困難', '⑤ 最希望的幫助：', '第1 產品重點、常見問答', '第2 純自用者：想請你幫我調整使用方法', '⑥ 希望怎麼陪我：我是純自用者：有活動或公司優惠都可以通知', '⑦ 配合程度：目前還不方便經營，先自用就好', '',
+    MARK, '① 名字／暱稱：（未填）', '② 級別：三級輔導', '③ 目前想怎麼參與：想認真經營、發展團隊',
+    '④ 目前最卡的是：找不到客人、觸及少、其他：怕打擾朋友', '⑤ 最希望的幫助：', '第1 找客人、引流的方法', '第2 剪片、限動實作教學', '第3 其他：想學怎麼寫貼文', '另外也想要：想重整我的不足，討論下一步的方向',
+    '⑥ 希望怎麼陪我：想要和小妞聊一下，重新設定自己經營的方向', '⑦ 配合程度：我很想多一份收入，願意設定目標，並定期和小妞復盤進度'
+  ].join('\n');
+
+  var ta = document.getElementById('paste');
+  var out = document.getElementById('out');
+  var banner = document.getElementById('sample-banner');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function parseField(q, raw) {
+    var v = raw.trim(), other = null, picks = [];
+    var idx = v.search(/(^|、)其他(：|$)/);
+    if (idx >= 0) {
+      other = v.slice(idx).replace(/^、?其他：?/, '').trim();
+      v = v.slice(0, idx);
+    }
+    var sorted = q.opts.slice().sort(function (a, b) { return b.length - a.length; });
+    sorted.forEach(function (o) {
+      if (v.indexOf(o) >= 0) { picks.push(o); v = v.replace(o, ''); }
+    });
+    var left = v.replace(/[、，,\s]/g, '');
+    if (left) other = (other ? other + '；' : '') + left;
+    return { picks: picks, hasOther: other !== null, otherText: other || '' };
+  }
+
+  function parseRanked(q, raw) {
+    var res = { picks: [], hasOther: false, otherText: '', ranks: {}, extras: [], extraOther: false };
+    function addOther(t) {
+      res.hasOther = true;
+      if (t) res.otherText = res.otherText ? res.otherText + '；' + t : t;
+    }
+    var extraStr = '';
+    raw.split('／').forEach(function (p) {
+      p = p.trim();
+      if (!p) return;
+      var m = p.match(/^第\s*([123])\s*(.*)$/);
+      var e = p.match(/^另外也想要：(.*)$/);
+      if (m) {
+        var txt = m[2].trim();
+        if (q.opts.indexOf(txt) >= 0) { res.picks.push(txt); res.ranks[m[1]] = txt; }
+        else { addOther(txt.replace(/^其他：?/, '').trim()); res.ranks[m[1]] = '其他'; }
+      } else if (e) {
+        extraStr += (extraStr ? '、' : '') + e[1];
+      } else {
+        extraStr += (extraStr ? '、' : '') + p;
+      }
+    });
+    if (extraStr) {
+      var x = parseField(q, extraStr);
+      x.picks.forEach(function (pk) {
+        if (res.picks.indexOf(pk) < 0) res.picks.push(pk);
+        res.extras.push(pk);
+      });
+      if (x.hasOther) { addOther(x.otherText); res.extraOther = true; }
+    }
+    return res;
+  }
+
+  function parse(text) {
+    // Earlier replies used the old wording of this option; count them under the new one.
+    text = text.split('自用產品的吃法、使用方式').join('純自用者：想請你幫我調整使用方法')
+      .split('私下聊聊，整理方向').join('想重整我的不足，討論下一步的方向')
+      // Question 6 got a prefix. Turn new wording back to the short form first, so this stays safe to run twice.
+      .split('我是純自用者：有活動或公司優惠都可以通知').join('有活動或公司優惠都可以通知')
+      .split('我是佛系經營：每週群組分享素材就好').join('每週群組分享素材就好')
+      .split('有活動或公司優惠都可以通知').join('我是純自用者：有活動或公司優惠都可以通知')
+      .split('每週群組分享素材就好').join('我是佛系經營：每週群組分享素材就好')
+      .split('想約一次一對一聊聊，重新設定').join('想要和小妞聊一下，重新設定自己經營的方向')
+      .split('至少每週分享 2 到 3 次').join('佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天')
+      .split('每週固定發 1 到 2 則貼文或限動').join('佛系經營：每天發 1 到 2 則貼文或限動，或每週至少發 3 到 4 天')
+      .split('願意固定參加課程、聚會與團隊活動').join('有時間一定願意參加課程、聚會與團隊活動')
+      .split('願意設定目標，每週和小妞復盤進度').join('我很想多一份收入，願意設定目標，並定期和小妞復盤進度')
+      .split('可以私訊關心我的進度、設目標、復盤').join('每個月復盤、設定目標，不時關心我的進度');
+    var blocks = text.split(MARK).slice(1);
+    var seen = {}, rows = [];
+    blocks.forEach(function (b) {
+      var r = { name: '', f: {} };
+      var any = false;
+      var helpRaw = null;
+      var helpQ = Q.filter(function (x) { return x.key === 'help'; })[0];
+      b.split(/\r?\n/).forEach(function (line) {
+        line = line.trim();
+        var k = KEYS[line.charAt(0)];
+        if (!k) {
+          if (helpRaw !== null && /^(第\s*[123]\s|另外也想要：)/.test(line)) helpRaw += (helpRaw ? '／' : '') + line;
+          return;
+        }
+        var i = line.indexOf('：');
+        if (i < 0) return;
+        var val = line.slice(i + 1).trim();
+        if (k === 'help') { helpRaw = val; any = true; return; }
+        if (k === 'name') { r.name = val.replace(/^（範例）/, '').replace(/^（未填）$/, '') || ''; r.sample = /^（範例）/.test(val); any = true; return; }
+        var q = Q.filter(function (x) { return x.key === k; })[0];
+        r.f[k] = q.rank ? parseRanked(q, val) : parseField(q, val);
+        any = true;
+      });
+      if (helpRaw !== null) r.f.help = parseRanked(helpQ, helpRaw);
+      if (!any) return;
+      var sig = JSON.stringify([r.name, r.f]);
+      if (seen[sig]) return;
+      seen[sig] = 1;
+      rows.push(r);
+    });
+    return rows;
+  }
+
+  function count(q, rows) {
+    var names = q.opts.slice();
+    if (q.other) names.push('其他');
+    var stat = {};
+    names.forEach(function (o) { stat[o] = { name: o, n: 0, r1: 0, r2: 0, r3: 0, e: 0 }; });
+    var others = [];
+    rows.forEach(function (r) {
+      var f = r.f[q.key];
+      if (!f) return;
+      f.picks.forEach(function (p) { if (stat[p]) stat[p].n++; });
+      if (f.hasOther) {
+        if (q.other) stat['其他'].n++;
+        if (f.otherText) others.push({ who: r.name || '匿名', text: f.otherText });
+      }
+      if (q.rank) {
+        [1, 2, 3].forEach(function (pos) {
+          var nm = f.ranks && f.ranks[pos];
+          if (nm && stat[nm]) stat[nm]['r' + pos]++;
+        });
+        (f.extras || []).forEach(function (p) { if (stat[p]) stat[p].e++; });
+        if (f.extraOther && stat['其他']) stat['其他'].e++;
+      }
+    });
+    var list = names.map(function (o) {
+      var x = stat[o];
+      x.score = q.rank ? x.r1 * 3 + x.r2 * 2 + x.r3 + x.e * 0.1 : x.n;
+      return x;
+    });
+    return { list: list, others: others };
+  }
+
+  function pct(n, total) { return total ? Math.round(n * 100 / total) : 0; }
+
+  function tops(c) {
+    var max = 0;
+    c.list.forEach(function (x) { if (x.name !== '目前沒有困難' && x.name !== '其他' && x.score > max) max = x.score; });
+    if (!max) return [];
+    return c.list.filter(function (x) { return x.score === max && x.name !== '目前沒有困難' && x.name !== '其他'; });
+  }
+
+  function topByScore(c, k) {
+    return c.list.filter(function (x) { return x.name !== '其他' && x.score > 0; })
+      .sort(function (a, b) { return b.score - a.score || b.n - a.n; }).slice(0, k);
+  }
+
+  function render() {
+    var rows = parse(ta.value);
+    var isSample = ta.value === SAMPLE;
+    banner.hidden = !isSample;
+    out.textContent = '';
+    if (!rows.length) {
+      var card = el('div', 'card');
+      card.appendChild(el('p', 'empty', '貼上夥伴的回覆，這裡就會出現統計。'));
+      out.appendChild(card);
+      return;
+    }
+    var total = rows.length;
+    var wrap = el('div', ''); wrap.style.display = 'grid'; wrap.style.gap = '20px';
+
+    var counts = {};
+    Q.forEach(function (q) { counts[q.key] = count(q, rows); });
+
+    var t = el('section', 'card');
+    var tt = el('div', 'total');
+    tt.appendChild(el('b', '', String(total)));
+    tt.appendChild(el('span', '', '份回覆'));
+    t.appendChild(tt);
+    wrap.appendChild(t);
+
+    var focus = el('section', 'card focus');
+    focus.appendChild(el('h2', '', '這週先準備這個'));
+    var ul = el('ul');
+    var helpTop = topByScore(counts.help, 2);
+    if (helpTop.length) {
+      helpTop.forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('span', 'pill', '最想學'));
+        li.appendChild(el('span', '', x.name + '（' + x.n + ' 人想要，其中 ' + x.r1 + ' 人排第 1）'));
+        ul.appendChild(li);
+      });
+    }
+    var painTop = tops(counts.pain);
+    if (painTop.length) {
+      painTop.slice(0, 2).forEach(function (x) {
+        var li = el('li');
+        li.appendChild(el('span', 'pill soft', '最多人卡住'));
+        li.appendChild(el('span', '', x.name + '（' + x.n + ' 人，' + pct(x.n, total) + '%）'));
+        ul.appendChild(li);
+      });
+    }
+    if (!ul.children.length) ul.appendChild(el('li', '', '還沒有足夠的選擇可以比較。'));
+    focus.appendChild(ul);
+    if (helpTop.length > 2 || painTop.length > 2) focus.appendChild(el('p', 'note', '有多個選項並列，只列出前兩個。'));
+    wrap.appendChild(focus);
+
+    Q.forEach(function (q) {
+      var c = counts[q.key];
+      var sec = el('section', 'card q');
+      var head = el('div', 'q-head');
+      head.appendChild(el('h2', '', q.no + ' ' + q.title));
+      head.appendChild(el('span', 'tag', q.kind + '・以 ' + total + ' 份回覆計算'));
+      sec.appendChild(head);
+      if (q.rank) sec.appendChild(el('p', 'note', '依順位計分排序：第 1 名 3 分、第 2 名 2 分、第 3 名 1 分，勾了但沒排進前三的算 0.1 分。長條是勾選這項的人數。'));
+      var sorted = c.list.slice().sort(function (a, b) { return b.score - a.score || b.n - a.n; });
+      var max = sorted[0].score;
+      sorted.forEach(function (x) {
+        var row = el('div', 'row' + (x.score === max && max > 0 ? ' lead' : '') + (x.n === 0 ? ' zero' : ''));
+        var top = el('div', 'top');
+        top.appendChild(el('span', 'name', x.name));
+        top.appendChild(el('span', 'num', x.n + ' 人・' + pct(x.n, total) + '%'));
+        row.appendChild(top);
+        var tr = el('div', 'track');
+        var fl = el('div', 'fill');
+        fl.style.width = pct(x.n, total) + '%';
+        tr.appendChild(fl);
+        row.appendChild(tr);
+        if (q.rank && x.n > 0) {
+          var d = '第 1 名 ' + x.r1 + ' 人・第 2 名 ' + x.r2 + ' 人・第 3 名 ' + x.r3 + ' 人';
+          if (x.e) d += '・另外也想要 ' + x.e + ' 人';
+          row.appendChild(el('div', 'sub-note', d));
+        }
+        sec.appendChild(row);
+      });
+      if (c.others.length) {
+        var o = el('ul', 'others');
+        c.others.forEach(function (x) {
+          var li = el('li');
+          li.appendChild(el('span', 'who', x.who + '：'));
+          li.appendChild(document.createTextNode(x.text));
+          o.appendChild(li);
+        });
+        sec.appendChild(el('p', 'note', '「其他」寫了什麼'));
+        sec.appendChild(o);
+      }
+      wrap.appendChild(sec);
+    });
+
+    var reach = [];
+    rows.forEach(function (r) {
+      var why = [];
+      var s = r.f.stay, h = r.f.help;
+      if (s && s.picks.indexOf('想要和小妞聊一下，重新設定自己經營的方向') >= 0) why.push('想和小妞聊聊');
+      if (s && s.picks.indexOf('每個月復盤、設定目標，不時關心我的進度') >= 0) why.push('想每月復盤、被關心進度');
+      if (h && h.picks.indexOf('想重整我的不足，討論下一步的方向') >= 0) why.push('想重整、討論方向');
+      var j = r.f.join;
+      if (j && j.picks.indexOf('想先休息或重新和小妞討論') >= 0) why.push('想先休息／重新討論');
+      if (why.length) reach.push({ name: r.name || '匿名', why: why.join('、') });
+    });
+    var rc = el('section', 'card');
+    rc.appendChild(el('h2', '', '建議你主動聯絡'));
+    if (reach.length) {
+      var chips = el('div', 'chips');
+      reach.forEach(function (x) {
+        var c = el('div', 'chip', x.name);
+        c.appendChild(el('small', '', x.why));
+        chips.appendChild(c);
+      });
+      rc.appendChild(chips);
+      if (reach.some(function (x) { return x.name === '匿名'; })) rc.appendChild(el('p', 'note', '標示「匿名」的人沒有留名字，無法直接聯絡，可以在群組統一回應。'));
+    } else {
+      rc.appendChild(el('p', 'note', '目前沒有人勾選需要私下聯絡的選項。'));
+    }
+    wrap.appendChild(rc);
+
+    var tw = el('section', 'card');
+    tw.appendChild(el('h2', '', '每個人的回覆'));
+    var scroll = el('div', 'table-wrap');
+    var tb = el('table');
+    var thead = el('thead'); var hr = el('tr');
+    ['暱稱', '級別', '想怎麼參與', '最想學（排序）', '希望怎麼陪我', '配合程度'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
+    thead.appendChild(hr); tb.appendChild(thead);
+    var tbody = el('tbody');
+    rows.forEach(function (r) {
+      var tr = el('tr');
+      function cell(k) {
+        var f = r.f[k]; if (!f) return '';
+        var parts = f.picks.slice();
+        if (f.hasOther) parts.push('其他' + (f.otherText ? '：' + f.otherText : ''));
+        return parts.join('、');
+      }
+      function helpCell() {
+        var f = r.f.help;
+        if (!f) return '';
+        var parts = [1, 2, 3].map(function (pos) {
+          var nm = f.ranks && f.ranks[pos];
+          if (!nm) return '';
+          return pos + '. ' + (nm === '其他' ? '其他' + (f.otherText ? '：' + f.otherText : '') : nm);
+        }).filter(Boolean);
+        if (!parts.length) return cell('help');
+        var k = (f.extras ? f.extras.length : 0) + (f.extraOther ? 1 : 0);
+        if (k) parts.push('另外也想要 ' + k + ' 項');
+        return parts.join('\n');
+      }
+      tr.appendChild(el('td', '', r.name || '匿名'));
+      tr.appendChild(el('td', '', cell('level')));
+      tr.appendChild(el('td', '', cell('join')));
+      tr.appendChild(el('td', '', helpCell()));
+      tr.appendChild(el('td', '', cell('stay')));
+      tr.appendChild(el('td', '', cell('commit')));
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody); scroll.appendChild(tb); tw.appendChild(scroll);
+    wrap.appendChild(tw);
+
+    out.appendChild(wrap);
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('partner-stats-paste-v2'); } catch (e) {}
+  ta.value = saved !== null ? saved : '';
+
+  ta.addEventListener('input', function () {
+    try { localStorage.setItem('partner-stats-paste-v2', ta.value === SAMPLE ? '' : ta.value); } catch (e) {}
+    render();
+  });
+  document.getElementById('demo').addEventListener('click', function () {
+    ta.value = SAMPLE;
+    render();
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    ta.value = '';
+    try { localStorage.setItem('partner-stats-paste-v2', ''); } catch (e) {}
+    render();
+    ta.focus();
+  });
+  render();
+})();
+</script>
+
+</body></html>
